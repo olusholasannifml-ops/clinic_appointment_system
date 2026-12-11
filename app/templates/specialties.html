@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Specialties | Techsan Clinic
+{% endblock %}
+
+{% block content %}
+
+<h2>Our Medical Specialties</h2>
+
+<p>Comprehensive Care for Your Health Needs.</p>
+
+{% if specialties %}
+
+    {% for specialty in specialties %}
+
+        <div>
+            <h3>{{ specialty.name }}</h3>
+            <p>{{ specialty.description }}</p>
+        </div>
+
+    {% endfor %}
+
+{% else %}
+
+    <p>No medical specialties are currently available.</p>
+
+{% endif %}
+
+{% endblock %}

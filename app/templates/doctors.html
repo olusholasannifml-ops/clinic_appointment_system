@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Doctors | Techsan Clinic
+{% endblock %}
+
+{% block content %}
+
+<h2>Meet Our Medical Professionals</h2>
+
+<p>Experienced Doctors. Quality Healthcare.</p>
+
+<form method="GET" action="{{ url_for('main.doctors') }}">
+
+    <label for="search">Search Doctor:</label>
+
+    <input type="text" id="search" name="search"
+           placeholder="Enter doctor's name"
+           value="{{ search }}">
+
+    <label for="specialty_id">Specialty:</label>
+
+    <select name="specialty_id" id="specialty_id">
+
+        <option value="">All Specialties</option>
+
+        {% for specialty in specialties %}
+
+            <option value="{{ specialty.id }}"
+                {% if selected_specialty == specialty.id %}
+                    selected
+                {% endif %}>
+                {{ specialty.name }}
+            </option>
+
+        {% endfor %}
+
+    </select>
+
+    <button type="submit">Search</button>
+
+    <a href="{{ url_for('main.doctors') }}">Reset</a>
+
+</form>
+
+{% if doctors %}
+
+    {% for doctor in doctors %}
+
+        <div>
+            <h3>Dr. {{ doctor.first_name }} {{ doctor.last_name }}</h3>
+
+            <p><strong>Specialty:</strong> {{ doctor.specialty.name }}</p>
+
+            <p><strong>Licence Number:</strong> {{ doctor.licence_number }}</p>
+
+            <p><strong>Availability:</strong>
+                {% if doctor.availability %}
+                    Available
+                {% else %}
+                    Unavailable
+                {% endif %}
+            </p>
+        </div>
+    
+    {% else %}
+
+    <p>No doctors found matching your search criteria.</p>
+    <p>Please try another name or specialty.</p>
+
+    {% endfor %}
+
+{% else %}
+
+    <p><p>No doctors found matching your search criteria.</p>
+    <p>Please try another name or specialty.</p>.</p>
+
+{% endif %}
+
+{% endblock %}
