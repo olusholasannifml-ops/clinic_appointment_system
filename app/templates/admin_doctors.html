@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Manage Doctors | Techsan Clinic
+{% endblock %}
+
+{% block content %}
+
+<h2>Manage Doctors</h2>
+
+<p>Register, view, update and manage doctors.</p>
+
+<a href="{{ url_for('main.add_doctor') }}">Add New Doctor</a>
+
+{% if doctors %}
+
+    <table border="1" cellpadding="10">
+
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Doctor's Name</th>
+                <th>Email</th>
+                <th>Phone Number</th>
+                <th>Specialty</th>
+                <th>Licence Number</th>
+                <th>Availability</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for doctor in doctors %}
+
+                <tr>
+                    <td>{{ doctor.id }}</td>
+                    <td>Dr. {{ doctor.first_name }} {{ doctor.last_name }}</td>
+                    <td>{{ doctor.email }}</td>
+                    <td>{{ doctor.phone }}</td>
+                    <td>{{ doctor.specialty.name }}</td>
+                    <td>{{ doctor.licence_number }}</td>
+
+                    <td>
+                        {% if doctor.availability %}
+                            Available
+                        {% else %}
+                            Unavailable
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <a href="{{ url_for('main.edit_doctor', doctor_id=doctor.id) }}">
+                            Edit
+                        </a>
+
+                        <form method="POST"
+                              action="{{ url_for('main.delete_doctor', doctor_id=doctor.id) }}"
+                              onsubmit="return confirm('Are you sure you want to delete this doctor?');">
+
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                            <button type="submit">Delete</button>
+
+                        </form>
+                    </td>
+                </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+{% else %}
+
+    <p>No doctors have been registered.</p>
+
+{% endif %}
+
+{% endblock %}

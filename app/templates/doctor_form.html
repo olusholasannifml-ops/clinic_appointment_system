@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block title %}
+{{ title }} | Techsan Clinic
+{% endblock %}
+
+{% block content %}
+
+<h2>{{ title }}</h2>
+
+<form method="POST">
+
+    {{ form.hidden_tag() }}
+
+    {% for field in form if field.name not in ['csrf_token', 'submit'] %}
+
+        <div>
+            {{ field.label }}
+            {{ field() }}
+
+            {% for error in field.errors %}
+                <p style="color: red;">{{ error }}</p>
+            {% endfor %}
+        </div>
+
+        <br>
+
+    {% endfor %}
+
+    {{ form.submit() }}
+
+</form>
+
+<br>
+
+<a href="{{ url_for('main.admin_doctors') }}">Back to Manage Doctors</a>
+
+{% endblock %}
