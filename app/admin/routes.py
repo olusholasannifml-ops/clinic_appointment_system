@@ -1,15 +1,12 @@
-
-from flask import Blueprint, render_template, redirect, url_for, flash
+from flask import render_template, redirect, url_for, flash
 from flask import request, Response, current_app
 from functools import wraps
 from secrets import compare_digest
+from app.admin import admin_bp
 from app import db
 from app.models import Doctor, Specialty
 from app.forms import DoctorForm
 from sqlalchemy.exc import IntegrityError
-
-
-main = Blueprint('main', __name__)
 
 
 def admin_required(f):
@@ -26,8 +23,14 @@ def admin_required(f):
             auth
             and username
             and password
-            and compare_digest((auth.username or '').encode(), username.encode())
-            and compare_digest((auth.password or '').encode(), password.encode())
+            and compare_digest(
+                (auth.username or '').encode(),
+                username.encode()
+            )
+            and compare_digest(
+                (auth.password or '').encode(),
+                password.encode()
+            )
         ):
             return f(*args, **kwargs)
 
@@ -40,58 +43,7 @@ def admin_required(f):
     return decorated_function
 
 
-@main.route('/')
-def home():
-    return render_template('home.html')
-
-
-@main.route('/doctors')
-def doctors():
-
-    selected_specialty = request.args.get('specialty_id', type=int)
-    search = request.args.get('search', '').strip()
-
-    query = Doctor.query
-
-    if selected_specialty:
-        query = query.filter_by(specialty_id=selected_specialty)
-
-    if search:
-        query = query.filter(
-            (Doctor.first_name.ilike(f'%{search}%')) |
-            (Doctor.last_name.ilike(f'%{search}%'))
-        )
-
-    doctors_list = query.order_by(Doctor.first_name.asc()).all()
-
-    specialties_list = Specialty.query.order_by(Specialty.name.asc()).all()
-
-    return render_template(
-        'doctors.html',
-        doctors=doctors_list,
-        specialties=specialties_list,
-        selected_specialty=selected_specialty,
-        search=search
-    )
-
-
-@main.route('/specialties')
-def specialties():
-
-    specialties_list = Specialty.query.all()
-
-    return render_template(
-        'specialties.html',
-        specialties=specialties_list
-    )
-
-
-@main.route('/contact', strict_slashes=False)
-def contact():
-    return render_template('contact.html')
-
-
-@main.route('/admin/doctors')
+@admin_bp.route('/doctors')
 @admin_required
 def admin_doctors():
 
@@ -103,7 +55,7 @@ def admin_doctors():
     )
 
 
-@main.route('/admin/doctors/add', methods=['GET', 'POST'])
+@admin_bp.route('/doctors/add', methods=['GET', 'POST'])
 @admin_required
 def add_doctor():
 
@@ -132,7 +84,7 @@ def add_doctor():
 
             flash('Doctor registered successfully!', 'success')
 
-            return redirect(url_for('main.admin_doctors'))
+            return redirect(url_for('admin.admin_doctors'))
 
         except IntegrityError:
             db.session.rollback()
@@ -146,7 +98,7 @@ def add_doctor():
     )
 
 
-@main.route('/admin/doctors/edit/<int:doctor_id>', methods=['GET', 'POST'])
+@admin_bp.route('/doctors/edit/<int:doctor_id>', methods=['GET', 'POST'])
 @admin_required
 def edit_doctor(doctor_id):
 
@@ -174,7 +126,7 @@ def edit_doctor(doctor_id):
 
             flash('Doctor updated successfully!', 'success')
 
-            return redirect(url_for('main.admin_doctors'))
+            return redirect(url_for('admin.admin_doctors'))
 
         except IntegrityError:
             db.session.rollback()
@@ -188,7 +140,7 @@ def edit_doctor(doctor_id):
     )
 
 
-@main.route('/admin/doctors/delete/<int:doctor_id>', methods=['POST'])
+@admin_bp.route('/doctors/delete/<int:doctor_id>', methods=['POST'])
 @admin_required
 def delete_doctor(doctor_id):
 
@@ -203,6 +155,9 @@ def delete_doctor(doctor_id):
     except IntegrityError:
         db.session.rollback()
 
-        flash('Doctor cannot be deleted because of related records.', 'danger')
+        flash(
+            'Doctor cannot be deleted because of related records.',
+            'danger'
+        )
 
-    return redirect(url_for('main.admin_doctors'))
+    return redirect(url_for('admin.admin_doctors'))
