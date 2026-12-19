@@ -1,5 +1,6 @@
 from datetime import datetime, timezone
 from app import db
+from werkzeug.security import generate_password_hash, check_password_hash
 
 
 class Specialty(db.Model):
@@ -17,6 +18,7 @@ class Doctor(db.Model):
     __tablename__ = 'doctors'
 
     id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True, unique=True)
     first_name = db.Column(db.String(100), nullable=False)
     last_name = db.Column(db.String(100), nullable=False)
     email = db.Column(db.String(150), nullable=False, unique=True)
@@ -28,26 +30,21 @@ class Doctor(db.Model):
     created_at = db.Column(db.DateTime, nullable=False, default=lambda: datetime.now(timezone.utc).replace(tzinfo=None))
     specialty = db.relationship('Specialty', back_populates='doctors')
     appointments = db.relationship('Appointment', back_populates='doctor')
+    user = db.relationship('User', back_populates='doctor')
 
 class Patient(db.Model):
 
     __tablename__ = 'patients'
 
     id = db.Column(db.Integer, primary_key=True)
-
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True, unique=True)
     first_name = db.Column(db.String(100), nullable=False)
-
     last_name = db.Column(db.String(100), nullable=False)
-
     email = db.Column(db.String(150), nullable=False, unique=True)
-
     phone = db.Column(db.String(20), nullable=False)
-
-    created_at = db.Column(
-        db.DateTime,
-        nullable=False,
-        default=lambda: datetime.now(timezone.utc).replace(tzinfo=None))
+    created_at = db.Column(db.DateTime,nullable=False, default=lambda: datetime.now(timezone.utc).replace(tzinfo=None))
     appointments = db.relationship('Appointment', back_populates='patient')
+    user = db.relationship('User', back_populates='patient')
 
 
 
@@ -93,3 +90,19 @@ class Appointment(db.Model):
     patient = db.relationship('Patient', back_populates='appointments')
 
 
+class User(db.Model):
+
+    __tablename__ = 'users'
+
+    id = db.Column(db.Integer, primary_key=True)
+    email = db.Column(db.String(150), nullable=False, unique=True)
+    password_hash = db.Column(db.String(255), nullable=False)
+    role = db.Column(db.Enum('patient', 'doctor', 'admin'), nullable=False, default='patient')
+    created_at = db.Column(db.DateTime, nullable=False, default=lambda: datetime.now(timezone.utc).replace(tzinfo=None))
+    patient = db.relationship('Patient', back_populates='user', uselist=False)
+    doctor = db.relationship('Doctor', back_populates='user', uselist=False)
+    def set_password(self, password):
+        self.password_hash = generate_password_hash(password)
+    def check_password(self, password):
+        return check_password_hash(self.password_hash, password)
+    

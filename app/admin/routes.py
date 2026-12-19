@@ -7,6 +7,8 @@ from app import db
 from app.models import Doctor, Specialty
 from app.forms import DoctorForm
 from sqlalchemy.exc import IntegrityError
+from flask import session, abort
+from app.models import User
 
 
 def admin_required(f):
@@ -161,3 +163,23 @@ def delete_doctor(doctor_id):
         )
 
     return redirect(url_for('admin.admin_doctors'))
+
+
+@admin_bp.route('/dashboard')
+def dashboard():
+
+    user_id = session.get('user_id')
+
+    if not user_id:
+        return redirect(url_for('auth.login'))
+
+    user = db.session.get(User, user_id)
+
+    if not user:
+        session.clear()
+        return redirect(url_for('auth.login'))
+
+    if user.role != 'admin':
+        abort(403)
+
+    return 'Welcome to the Techsan Clinic Administrator Dashboard!'
